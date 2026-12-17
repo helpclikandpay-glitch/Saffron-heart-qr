@@ -96,7 +96,7 @@ const ScannableQrSvg = ({ value, size = 160, id, label }) => {
       id={id}
       width={size}
       height={size}
-              viewBox={'0 0 ' + size + ' ' + size}
+      viewBox={'0 0 ' + size + ' ' + size}
       xmlns="http://www.w3.org/2000/svg"
       role="img"
       aria-label={label || 'QR Code'}
@@ -107,7 +107,7 @@ const ScannableQrSvg = ({ value, size = 160, id, label }) => {
         row.map((dark, c) =>
           dark ? (
             <rect
-                              key={r + '-' + c} 
+              key={r + '-' + c}
               x={(c + 2) * cell}
               y={(r + 2) * cell}
               width={cell * 0.96}
@@ -520,68 +520,62 @@ const INITIAL_REVIEWS = [
 // ============================================================================
 // COPY-PASTEABLE SUPABASE SQL SCHEMA & EDGE FUNCTIONS BUNDLE
 // ============================================================================
-const SUPABASE_SQL_SCHEMA = `-- ============================================================================
--- SINGLE-RESTAURANT QR ORDERING & MANAGEMENT SYSTEM (POSTGRESQL + RLS)
--- Strictly Single-Tenant | Zero Super Admin | Role-Isolated RLS
--- ============================================================================
-
-CREATE EXTENSION IF NOT EXISTS "pgcrypto";
-
-CREATE TABLE IF NOT EXISTS public.staff_roles (
-  role_code TEXT PRIMARY KEY CHECK (role_code IN ('ADMIN', 'OWNER', 'KITCHEN', 'WAITER')),
-  description TEXT NOT NULL
-);
-
-INSERT INTO public.staff_roles (role_code, description) VALUES
-  ('ADMIN', 'Highest restaurant authority: menu, pricing, categories, tables, PIN QR, UPI, promos, settings'),
-  ('OWNER', 'Executive analytics, revenue KPIs, order ledger, CSV export, customer reviews'),
-  ('KITCHEN', 'Live KDS tickets, preparation status transitions (Accepted -> Preparing -> Ready)'),
-  ('WAITER', 'Table-isolated service workflow, delivery confirmation, cash bill settlement')
-ON CONFLICT (role_code) DO NOTHING;
-
-CREATE TABLE IF NOT EXISTS public.staff_profiles (
-  id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
-  full_name TEXT NOT NULL,
-  email TEXT UNIQUE NOT NULL,
-  role_code TEXT NOT NULL REFERENCES public.staff_roles(role_code),
-  is_active BOOLEAN NOT NULL DEFAULT TRUE,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE TABLE IF NOT EXISTS public.restaurant_settings (
-  id INT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
-  restaurant_name TEXT NOT NULL DEFAULT 'The Saffron Hearth',
-  tagline TEXT NOT NULL DEFAULT 'Wood-Fired Regional Indian Kitchen',
-  banner_headline TEXT NOT NULL DEFAULT 'Slow-Roasted Spices & Freshly Ground Masalas',
-  gst_percent NUMERIC(5,2) NOT NULL DEFAULT 5.00,
-  personal_upi_id TEXT,
-  personal_upi_name TEXT,
-  personal_upi_qr_url TEXT,
-  business_upi_id TEXT,
-  business_upi_name TEXT,
-  business_upi_qr_url TEXT,
-  active_upi_mode TEXT NOT NULL DEFAULT 'business' CHECK (active_upi_mode IN ('business', 'personal')),
-  enable_online_pay BOOLEAN NOT NULL DEFAULT TRUE,
-  enable_cash_pay BOOLEAN NOT NULL DEFAULT TRUE,
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-INSERT INTO public.restaurant_settings (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
-
-CREATE TABLE IF NOT EXISTS public.table_pin_security (
-  id INT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
-  salt TEXT NOT NULL,
-  pin_hash TEXT NOT NULL,
-  failed_attempts INT NOT NULL DEFAULT 0,
-  locked_until TIMESTAMPTZ,
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE TABLE IF NOT EXISTS public.restaurant_tables (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  table_number TEXT UNIQUE NOT NULL,
-  slug TEXT UNIQUE NOT NULL,
-  qr_token TEXT NOT NULL,
-  capacity INT NOT NULL DEFAULT 4,
-  assigned_waiter_id UUID REFERENCES public.staff_profiles(id),
-  status TEXT NOT NULL DEFAULT 'available' CHECK (status IN ('available', 'occupied
+const SUPABASE_SQL_SCHEMA = [
+  '-- ============================================================================',
+  '-- SINGLE-RESTAURANT QR ORDERING & MANAGEMENT SYSTEM (POSTGRESQL + RLS)',
+  '-- Strictly Single-Tenant | Zero Super Admin | Role-Isolated RLS',
+  '-- ============================================================================',
+  '',
+  'CREATE EXTENSION IF NOT EXISTS "pgcrypto";',
+  '',
+  'CREATE TABLE IF NOT EXISTS public.staff_roles (',
+  '  role_code TEXT PRIMARY KEY CHECK (role_code IN (\'ADMIN\', \'OWNER\', \'KITCHEN\', \'WAITER\')),',
+  '  description TEXT NOT NULL',
+  ');',
+  '',
+  'INSERT INTO public.staff_roles (role_code, description) VALUES',
+  '  (\'ADMIN\', \'Highest restaurant authority: menu, pricing, categories, tables, PIN QR, UPI, promos, settings\'),',
+  '  (\'OWNER\', \'Executive analytics, revenue KPIs, order ledger, CSV export, customer reviews\'),',
+  '  (\'KITCHEN\', \'Live KDS tickets, preparation status transitions (Accepted -> Preparing -> Ready)\'),',
+  '  (\'WAITER\', \'Table-isolated service workflow, delivery confirmation, cash bill settlement\')',
+  'ON CONFLICT (role_code) DO NOTHING;',
+  '',
+  'CREATE TABLE IF NOT EXISTS public.staff_profiles (',
+  '  id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,',
+  '  full_name TEXT NOT NULL,',
+  '  email TEXT UNIQUE NOT NULL,',
+  '  role_code TEXT NOT NULL REFERENCES public.staff_roles(role_code),',
+  '  is_active BOOLEAN NOT NULL DEFAULT TRUE,',
+  '  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()',
+  ');',
+  '',
+  'CREATE TABLE IF NOT EXISTS public.restaurant_settings (',
+  '  id INT PRIMARY KEY DEFAULT 1 CHECK (id = 1),',
+  '  restaurant_name TEXT NOT NULL DEFAULT \'The Saffron Hearth\',',
+  '  tagline TEXT NOT NULL DEFAULT \'Wood-Fired Regional Indian Kitchen\',',
+  '  banner_headline TEXT NOT NULL DEFAULT \'Slow-Roasted Spices & Freshly Ground Masalas\',',
+  '  gst_percent NUMERIC(5,2) NOT NULL DEFAULT 5.00,',
+  '  personal_upi_id TEXT,',
+  '  personal_upi_name TEXT,',
+  '  personal_upi_qr_url TEXT,',
+  '  business_upi_id TEXT,',
+  '  business_upi_name TEXT,',
+  '  business_upi_qr_url TEXT,',
+  '  active_upi_mode TEXT NOT NULL DEFAULT \'business\' CHECK (active_upi_mode IN (\'business\', \'personal\')),',
+  '  enable_online_pay BOOLEAN NOT NULL DEFAULT TRUE,',
+  '  enable_cash_pay BOOLEAN NOT NULL DEFAULT TRUE,',
+  '  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()',
+  ');',
+  '',
+  'INSERT INTO public.restaurant_settings (id) VALUES (1) ON CONFLICT (id) DO NOTHING;',
+  '',
+  'CREATE TABLE IF NOT EXISTS public.table_pin_security (',
+  '  id INT PRIMARY KEY DEFAULT 1 CHECK (id = 1),',
+  '  salt TEXT NOT NULL,',
+  '  pin_hash TEXT NOT NULL,',
+  '  failed_attempts INT NOT NULL DEFAULT 0,',
+  '  locked_until TIMESTAMPTZ,',
+  '  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()',
+  ');',
+  '',
+  'CREATE TABLE IF NOT EXISTS public.restaurant_ta
