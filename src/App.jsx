@@ -96,7 +96,7 @@ const ScannableQrSvg = ({ value, size = 160, id, label }) => {
       id={id}
       width={size}
       height={size}
-        viewBox={`0 0 ${size} ${size}`}
+              viewBox={'0 0 ' + size + ' ' + size}
       xmlns="http://www.w3.org/2000/svg"
       role="img"
       aria-label={label || 'QR Code'}
@@ -107,7 +107,7 @@ const ScannableQrSvg = ({ value, size = 160, id, label }) => {
         row.map((dark, c) =>
           dark ? (
             <rect
-                key={`${r}-${c}`}
+                              key={r + '-' + c} 
               x={(c + 2) * cell}
               y={(r + 2) * cell}
               width={cell * 0.96}
